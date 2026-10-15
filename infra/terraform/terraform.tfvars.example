@@ -1,0 +1,5 @@
+region            = "eu-west-2"
+github_repository = "your-github-user/data-access-control-plane"
+
+# For a throwaway demo environment:
+deletion_protection = false

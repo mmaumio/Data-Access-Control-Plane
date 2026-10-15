@@ -1,0 +1,33 @@
+name: LangSmith evals
+
+# Runs the golden set as a LangSmith experiment with a real LLM writing the rationale, so you
+# can compare rationale quality across models and prompt changes. Manual, because it costs tokens.
+# Needs secrets LANGSMITH_API_KEY and ANTHROPIC_API_KEY (or change LLM_MODEL and the package).
+
+on:
+  workflow_dispatch:
+    inputs:
+      llm_model:
+        description: "provider:model for the rationale step"
+        default: "anthropic:claude-haiku-5-5"
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+      LANGSMITH_TRACING: "true"
+      LANGSMITH_PROJECT: access-control-plane-evals
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LLM_MODEL: ${{ inputs.llm_model }}
+      DATABASE_URL: "sqlite:///:memory:"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . langchain-anthropic
+      - run: python -m evals.run_evals --langsmith
